@@ -1,0 +1,74 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String     @id @default(cuid())
+  email         String     @unique
+  name          String?
+  avatar        String?
+  credits       Int        @default(10)
+  plan          String     @default("free")
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  prompts       Prompt[]
+  savedPrompts  SavedPrompt[]
+  favorites     Favorite[]
+}
+
+model Prompt {
+  id          String     @id @default(cuid())
+  title       String
+  description String
+  prompt      String
+  style       String
+  category    String
+  tags        String
+  previewUrl  String?
+  authorId    String?
+  author      User?      @relation(fields: [authorId], references: [id])
+  likes       Int        @default(0)
+  saves       Int        @default(0)
+  isPublic    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  favorites   Favorite[]
+}
+
+model Template {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  prompt      String
+  category    String
+  style       String
+  previewUrl  String?
+  uses        Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SavedPrompt {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  promptId  String
+  createdAt DateTime @default(now())
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  promptId  String
+  prompt    Prompt   @relation(fields: [promptId], references: [id])
+  createdAt DateTime @default(now())
+}
